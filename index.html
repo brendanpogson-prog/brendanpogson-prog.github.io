@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Ambrose Scorer</title>
+<meta name="claude:search" content="A light, easy golf scoring app for social Ambrose rounds at any golf course. Enter the course name and pars, set up teams, score hole by hole with one team score per hole, track whose drive was used, see the scorecard with team handicap and net score, and tap a schematic course map. Similar to a simple golf scorecard app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Easy Ambrose golf scoring for social rounds at any course. Set up teams, score one team score per hole, track drives and closest to pin, and see the scorecard with net scores.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ambrose Scorer">
+<meta property="og:description" content="Easy team golf scoring for social Ambrose rounds at any course.">
+<meta property="og:url" content="https://www.ambrosescorer.com/">
+<meta property="og:image" content="https://www.ambrosescorer.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ambrose Scorer">
+<meta name="twitter:description" content="Easy team golf scoring for social Ambrose rounds at any course.">
+<meta name="twitter:image" content="https://www.ambrosescorer.com/og-image.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="canonical" href="https://www.ambrosescorer.com/">
+<meta name="theme-color" content="#2e7d4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ambrose">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{--bg:#f4f8f3;--card:#fff;--ink:#1d2a1f;--mute:#6b7a6d;--line:#dfe8dd;--g:#2e7d4f;--g2:#e3f2e8;--warn:#c8553d;--gold:#d9a21b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a14;--card:#1b261e;--ink:#e8f1e9;--mute:#97a899;--line:#2a392d;--g:#5fbf86;--g2:#223a2a;--warn:#ef8a74;--gold:#e6b83c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a14;--card:#1b261e;--ink:#e8f1e9;--mute:#97a899;--line:#2a392d;--g:#5fbf86;--g2:#223a2a;--warn:#ef8a74;--gold:#e6b83c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+main{max-width:560px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0 2px}h2{font-size:17px;margin:0 0 8px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+button{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--g2);color:var(--g);font-weight:600;cursor:pointer}
+button.pri{background:var(--g);color:#fff}
+button:active{transform:scale(.97)}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0;width:100%}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;background:none;color:var(--mute);padding:8px 2px;font-size:13px}
+nav button.on{color:var(--g)}nav span{display:block;font-size:20px}
+.holehd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.holehd button{width:44px;height:44px;font-size:20px;padding:0}
+.big{text-align:center}.big b{font-size:34px;display:block;line-height:1}
+.big small{color:var(--mute)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.step{display:flex;align-items:center;gap:12px}
+.step button{width:52px;height:52px;font-size:26px;padding:0}
+.sc{font-size:38px;font-weight:700;min-width:56px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{padding:7px 11px;border-radius:99px;font-size:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.q{font-size:13px;padding:6px 10px}
+.tag{font-size:13px;color:var(--mute)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;background:var(--g2);color:var(--g)}
+.grid2{display:grid;grid-template-columns:1fr 70px;gap:8px;margin-bottom:8px}
+.grid3{display:grid;grid-template-columns:1fr 70px;gap:8px;margin-bottom:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:12px}
+tr.sum td{font-weight:700;background:var(--g2)}
+.under{color:var(--g);font-weight:700}.over{color:var(--warn)}
+.lead{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.lead:last-child{border:0}
+a.btn{display:block;text-align:center;text-decoration:none;background:var(--g);color:#fff;border-radius:12px;padding:12px;font-weight:600}
+svg text{font-family:inherit}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+var PAR=[4,4,3,4,5,4,3,4,5,4,4,3,4,5,4,3,4,5];
+var K='ambrose-mg-v1';
+var S={tab:'setup',hole:0,teams:[{name:'Team 1',players:[{n:'',h:''},{n:'',h:''}],hc:''},{name:'Team 2',players:[{n:'',h:''},{n:'',h:''}],hc:''}],sc:[],dr:[]};
+try{var raw=localStorage.getItem(K);if(raw){var o=JSON.parse(raw);if(o&&o.teams)S=o}}catch(e){}
+if(!S.par||S.par.length!=18)S.par=PAR.slice();if(S.course==null)S.course='';PAR=S.par;if(!S.loc||S.loc.length!=18)S.loc=Array(18).fill('');if(!S.tee||S.tee.length!=18)S.tee=Array(18).fill('');if(!S.ld)S.ld={h:null,t:null,p:null,d:''};if(!S.theme)S.theme='light';document.documentElement.setAttribute('data-theme',S.theme);
+function parTot(a,b){return PAR.slice(a,b).reduce(function(x,y){return x+y},0)}
+function cyc(k){PAR[k]=PAR[k]==3?4:PAR[k]==4?5:3;save();draw()}
+
+function locP(k){var m=String(S.loc[k]||'').match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);return m?m[1]+','+m[2]:null}
+
+function lenM(k){var a=pp(S.tee[k]),b=pp(S.loc[k]);return a&&b?hav(a,b):null}
+function sumRow(l,p,m,n){return '<tr class="sum"><td>'+l+'</td><td>'+p+'</td><td>'+(n?Math.round(m):'–')+'</td></tr>'}
+function distCard(){var h='<div class="card scroll"><h2>Hole distances</h2>',t=[0,0],c=[0,0],r='';
+ for(var k=0;k<18;k++){var m=lenM(k),s=k<9?0:1;if(m!=null){t[s]+=m;c[s]++}r+='<tr><td>'+(k+1)+'</td><td>'+PAR[k]+'</td><td>'+(m==null?'–':Math.round(m))+'</td></tr>';if(k==8)r+=sumRow('Out',parTot(0,9),t[0],c[0]);if(k==17)r+=sumRow('In',parTot(9,18),t[1],c[1])}
+ if(!c[0]&&!c[1])return h+'<p class="tag">Add a tee and green location for each hole on the Teams tab to see distances here.</p></div>';
+ return h+'<table><tr><th>Hole</th><th>Par</th><th>Metres</th></tr>'+r+sumRow('Total',parTot(0,18),t[0]+t[1],c[0]+c[1])+'</table><p class="tag" style="margin:8px 0 0">Straight-line distance from tee pin to green pin, measured on '+(c[0]+c[1])+' of 18 holes.</p></div>'}
+function ldMake(k){S.ld={h:k,t:null,p:null,d:''};save();draw()}
+function ldClear(){S.ld={h:null,t:null,p:null,d:''};save();draw()}
+function ldSet(i,j){var L=S.ld;if(L.t===i&&L.p===j){L.t=null;L.p=null}else{L.t=i;L.p=j}save();draw()}
+function ldD(v){S.ld.d=v;save()}
+function ldCard(k){var L=S.ld;if(L.h!==k)return '';var h='<div class="card"><h2>🏌️ Longest drive</h2><div class="chips" style="margin-top:0">';S.teams.forEach(function(t,i){t.players.forEach(function(p,j){h+='<button class="chip '+(L.t===i&&L.p===j?'on':'')+'" onclick="ldSet('+i+','+j+')">'+esc(S.teams.length>1?tn(t,i)+' · '+pname(t,j):pname(t,j))+'</button>'})});return h+'</div><div class="grid3" style="margin-top:10px;align-items:center"><span class="tag">Drive distance (m, optional)</span><input value="'+esc(L.d||'')+'" inputmode="decimal" placeholder="m" oninput="ldD(this.value)"></div></div>'}
+function ldPick(v){S.ld={h:v===''?null:parseInt(v,10),t:null,p:null,d:''};save()}
+function ldPickCard(){var o='<option value="">No longest drive</option>';for(var k=0;k<18;k++)if(PAR[k]!=3)o+='<option value="'+k+'"'+(S.ld.h===k?' selected':'')+'>Hole '+(k+1)+' (par '+PAR[k]+')</option>';return '<div class="card"><h2>🏌️ Longest drive hole</h2><select onchange="ldPick(this.value)" style="width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px">'+o+'</select><p class="tag" style="margin:8px 0 0">Pick the hole before you tee off. It shows on that hole in the Play tab, like closest to pin on the par 3s. Changing it clears any winner.</p></div>'}
+function ldResult(){var L=S.ld,t=L.t!=null&&S.teams[L.t],w=t&&t.players[L.p];return '<div class="card"><h2>🏌️ Longest drive</h2><div class="lead"><span>'+(L.h==null?'Not set':'Hole '+(L.h+1))+'</span><span class="tag">'+(L.h==null?'Choose a hole on the Teams tab':w?esc(pname(t,L.p))+' ('+esc(tn(t,L.t))+')'+(L.d?' · '+esc(L.d)+' m':''):'–')+'</span></div></div>'}
+var bkArm=0;
+function bkCard(){return '<div class="card"><h2>Back up &amp; restore</h2><p class="tag" style="margin:0 0 8px">Copy your teams, scores and hole pins to move to a new phone or web address. To restore, paste a backup into the box.</p><div class="row" style="gap:8px"><button onclick="bkMake()" style="flex:1">Copy backup</button><button class="pri" onclick="bkLoad()" style="flex:1">Restore</button></div><textarea id="bk" rows="4" placeholder="Your backup code appears here. To restore, paste one here." style="width:100%;margin-top:8px;font:12px monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea><div id="bkm" class="tag" style="margin-top:6px"></div></div>'}
+function bkMake(){var t=document.getElementById('bk'),m=document.getElementById('bkm');t.value='AMBROSE1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));t.focus();t.select();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(function(){m.textContent='Copied. Paste it somewhere safe, like a note or message to yourself.'},function(){m.textContent='Could not copy automatically. Select the code above and copy it.'})}else m.textContent='Select the code above and copy it.'}
+function bkLoad(){var t=document.getElementById('bk'),m=document.getElementById('bkm'),v=t.value.trim();
+ if(v.indexOf('AMBROSE1:')!==0){m.textContent='Paste a backup code in the box first.';bkArm=0;return}
+ var o;try{o=JSON.parse(decodeURIComponent(escape(atob(v.slice(9)))))}catch(e){m.textContent='That backup code looks incomplete. Try copying it again.';bkArm=0;return}
+ if(!o||!o.teams||!o.sc){m.textContent='That backup code is not valid.';bkArm=0;return}
+ if(!bkArm){bkArm=1;m.textContent='This replaces everything on this phone. Tap Restore again to confirm.';return}
+ bkArm=0;S=o;S.tab='setup';if(!S.par||S.par.length!=18)S.par=PAR.slice();PAR=S.par;if(!S.loc||S.loc.length!=18)S.loc=Array(18).fill('');if(!S.tee||S.tee.length!=18)S.tee=Array(18).fill('');if(!S.ld)S.ld={h:null,t:null,p:null,d:''};if(!S.theme)S.theme='light';if(S.course==null)S.course='';document.documentElement.setAttribute('data-theme',S.theme);S.confirmClear=0;save();draw()}
+function setTheme(t){S.theme=t;document.documentElement.setAttribute('data-theme',t);save();draw()}
+function themeCard(){return '<div class="card"><h2>Appearance</h2><div class="chips" style="margin-top:0">'+[['light','Light'],['dark','Dark'],['auto','Match phone']].map(function(x){return '<button class="chip '+(S.theme==x[0]?'on':'')+'" onclick="setTheme(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div></div>'}
+function photo(k){var m=lenM(k),bx='position:absolute;background:rgba(255,255,255,.93);color:#1d2a1f;';return '<div style="position:relative;margin:-14px -14px 12px;background:var(--g2)"><img src="/hole-'+(k+1)+'.jpg" alt="Hole '+(k+1)+'" style="display:block;width:100%;max-height:62vh;object-fit:cover" onerror="this.parentNode.style.display=\'none\'"><div style="'+bx+'left:0;bottom:12px;border-radius:0 12px 12px 0;padding:6px 12px;text-align:center;font-size:12px;line-height:1.2">Hole<b style="display:block;font-size:22px">'+(k+1)+'</b>Par<b style="display:block;font-size:22px">'+PAR[k]+'</b></div>'+(m!=null?'<div style="'+bx+'right:10px;top:10px;border-radius:10px;padding:6px 12px;font-weight:700;font-size:22px">'+Math.round(m)+' m</div>':'')+'</div>'}
+function distBlock(k){return '<button style="width:100%;margin-top:8px" onclick="dist('+k+')">📏 Distance to green</button><div id="dist" class="big" style="margin-top:8px"></div>'}
+function dist(k){var c=locP(k).split(','),el=document.getElementById('dist');if(!navigator.geolocation){el.innerHTML='<small>GPS not available</small>';return}el.innerHTML='<small>Finding you…</small>';navigator.geolocation.getCurrentPosition(function(p){var R=6371000,r=Math.PI/180,la=p.coords.latitude,a=(c[0]-la)*r,b=(c[1]-p.coords.longitude)*r,x=Math.sin(a/2)*Math.sin(a/2)+Math.cos(la*r)*Math.cos(c[0]*r)*Math.sin(b/2)*Math.sin(b/2),m=2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));el.innerHTML='<b>'+Math.round(m)+' m</b><small>GPS accuracy ±'+Math.round(p.coords.accuracy)+' m</small>'},function(){el.innerHTML='<small>Location blocked or unavailable</small>'},{enableHighAccuracy:true,timeout:15000,maximumAge:5000})}
+function holeLink(k){var c=locP(k);return c?'<a class="btn" style="margin-top:12px" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=map&center='+c+'&zoom=18&basemap=satellite">🛰️ View hole '+(k+1)+' in satellite</a>'+distBlock(k):'<div class="tag" style="text-align:center;margin-top:10px">Add this hole’s location on the Teams tab to see it in satellite view.</div>'}
+function pp(v){var m=String(v||'').match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);return m?[parseFloat(m[1]),parseFloat(m[2])]:null}
+function hav(a,b){var r=Math.PI/180,R=6371000,x=Math.sin((b[0]-a[0])*r/2),y=Math.sin((b[1]-a[1])*r/2),z=x*x+Math.cos(a[0]*r)*Math.cos(b[0]*r)*y*y;return 2*R*Math.atan2(Math.sqrt(z),Math.sqrt(1-z))}
+function lenTxt(k){var a=pp(S.tee[k]),b=pp(S.loc[k]);if(!a||!b)return '';var m=hav(a,b);return ' · '+Math.round(m)+' m'}
+function setLoc(k,v,t){(t?S.tee:S.loc)[k]=v;save()}
+function gps(k,t){var el=document.getElementById((t?'tee':'loc')+k);if(!navigator.geolocation){el.placeholder='GPS not available';return}el.placeholder='Finding you…';navigator.geolocation.getCurrentPosition(function(p){var v=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);el.value=v;setLoc(k,v,t)},function(){el.placeholder='Location blocked or unavailable'},{enableHighAccuracy:true,timeout:15000})}
+function lrow(k,t){var a=t?S.tee:S.loc;return '<div style="display:flex;gap:6px;align-items:center;margin-top:4px"><span class="tag" style="width:46px">'+(t?'Tee':'Green')+'</span><input id="'+(t?'tee':'loc')+k+'" value="'+esc(a[k])+'" placeholder="-34.0000, 150.0000" oninput="setLoc('+k+',this.value,'+(t?1:0)+')"><button class="q" onclick="gps('+k+','+(t?1:0)+')">📍</button></div>'}
+function locCard(){var n=0,m=0;for(var k=0;k<18;k++){if(locP(k))n++;if(pp(S.tee[k]))m++}var h='<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Hole locations <span class="tag">(greens '+n+'/18 · tees '+m+'/18)</span></summary><p class="tag" style="margin:8px 0">Green gives satellite view and distance to green. Add the tee as well to show hole length. Stand in the middle of the tee box or green and tap 📍, or in Google Maps satellite press and hold and paste the numbers shown.</p>';for(var k=0;k<18;k++)h+='<div style="margin-bottom:12px"><b>Hole '+(k+1)+'</b>'+lrow(k,1)+lrow(k,0)+'</div>';return h+'</details>'}
+function courseCard(){var h='<div class="card"><h2>Course</h2><input value="'+esc(S.course)+'" placeholder="Course name" oninput="S.course=this.value;save()" style="margin-bottom:10px"><div class="tag" style="margin-bottom:6px">Pars: tap a hole to switch between 3, 4 and 5</div><div style="display:grid;grid-template-columns:repeat(9,1fr);gap:4px">';for(var k=0;k<18;k++)h+='<button class="chip q" style="padding:8px 0;text-align:center" onclick="cyc('+k+')"><span class="tag" style="display:block;font-size:10px">'+(k+1)+'</span>'+PAR[k]+'</button>';return h+'</div><div class="tag" style="margin-top:8px">Total par '+parTot(0,18)+'</div>'+locCard()+'</div>'}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ensure(){S.teams.forEach(function(t,i){if(!S.sc[i])S.sc[i]=Array(18).fill(null);if(!S.dr[i])S.dr[i]=Array(18).fill(null)})}
+var W={2:[.35,.15],3:[.2,.15,.1],4:[.2,.15,.1,.05]};
+function sugg(t){var h=t.players.map(function(p){return parseFloat(p.h)}).filter(function(x){return !isNaN(x)}).sort(function(a,b){return a-b});
+ if(h.length<2)return null;var w=W[Math.min(h.length,4)],s=0;h.slice(0,4).forEach(function(x,i){s+=x*w[i]});return s}
+function hcap(t){var v=parseFloat(t.hc);if(!isNaN(v))return Math.round(v);var s=sugg(t);return s==null?0:Math.round(s)}
+function tn(t,i){return t.name||('Team '+(i+1))}
+function tot(i,a,b){var g=0,n=0,p=0;for(var k=a;k<b;k++){var v=S.sc[i][k];if(v!=null){g+=v;n++;p+=PAR[k]}}return{g:g,n:n,p:p}}
+function rel(x){return x===0?'E':(x>0?'+'+x:''+x)}
+function cls(x){return x<0?'under':(x>0?'over':'')}
+function go(t){S.tab=t;save();draw();window.scrollTo(0,0)}
+function draw(){ensure();var v={setup:setup,play:play,card:card,map:map}[S.tab]();document.getElementById('app').innerHTML=v;
+ var N=[['setup','⚙️','Teams'],['play','⛳','Play'],['card','📋','Card'],['map','🗺️','Map']];
+ document.getElementById('nav').innerHTML=N.map(function(n){return '<button class="'+(S.tab==n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>'}).join('')}
+function setup(){
+ var h='<h1>Ambrose Scorer</h1><p class="sub">Social golf scoring for any course</p>'+courseCard()+ldPickCard();
+ S.teams.forEach(function(t,i){
+  h+='<div class="card"><div class="row"><h2>Team '+(i+1)+'</h2>'+(S.teams.length>1?'<button class="q" onclick="rmTeam('+i+')">Remove</button>':'')+'</div>';
+  h+='<input value="'+esc(t.name)+'" placeholder="Team name" oninput="S.teams['+i+'].name=this.value;save()" style="margin-bottom:8px">';
+  t.players.forEach(function(p,j){h+='<div class="grid2"><input value="'+esc(p.n)+'" placeholder="Player '+(j+1)+'" oninput="S.teams['+i+'].players['+j+'].n=this.value;save()"><input value="'+esc(p.h)+'" inputmode="decimal" placeholder="Hcp" oninput="S.teams['+i+'].players['+j+'].h=this.value;save();upd('+i+')"></div>'});
+  h+='<div class="row" style="margin:6px 0 10px">'+(t.players.length<4?'<button class="q" onclick="addP('+i+')">+ Player</button>':'<span></span>')+(t.players.length>2?'<button class="q" onclick="rmP('+i+')">− Player</button>':'<span></span>')+'</div>';
+  h+='<div class="grid3" style="align-items:center"><div><b>Team handicap</b><div class="tag" id="sg'+i+'"></div></div><input value="'+esc(t.hc)+'" inputmode="decimal" placeholder="auto" oninput="S.teams['+i+'].hc=this.value;save();upd('+i+')"></div></div>'});
+ h+='<div class="row" style="gap:8px">'+(S.teams.length<6?'<button onclick="addTeam()" style="flex:1">+ Add team</button>':'')+'<button class="pri" onclick="go(\'play\')" style="flex:1">Start round</button></div>';
+ h+='<p class="tag" style="margin-top:14px">Team handicap is suggested with a common Ambrose split (2 players 35%/15%, 3 players 20/15/10%, 4 players 20/15/10/5% of handicaps, low to high). Your club or comp may differ, so type your own in the box to override.</p>';
+ h+=themeCard();h+=bkCard();h+='<button onclick="newRound()" style="margin-top:8px">Clear all scores</button>';
+ setTimeout(function(){S.teams.forEach(function(t,i){upd(i)})},0);return h}
+function upd(i){var e=document.getElementById('sg'+i);if(!e)return;var t=S.teams[i],s=sugg(t);e.textContent=s==null?'Add handicaps for a suggestion':'Suggested '+s.toFixed(1)+' · using '+hcap(t)}
+function addTeam(){S.teams.push({name:'Team '+(S.teams.length+1),players:[{n:'',h:''},{n:'',h:''}],hc:''});save();draw()}
+function rmTeam(i){S.teams.splice(i,1);S.sc.splice(i,1);S.dr.splice(i,1);save();draw()}
+function addP(i){S.teams[i].players.push({n:'',h:''});save();draw()}
+function rmP(i){S.teams[i].players.pop();save();draw()}
+function newRound(){if(!S.confirmClear){S.confirmClear=1;draw();return}S.confirmClear=0;S.sc=[];S.dr=[];S.ctp={};S.ld={h:S.ld?S.ld.h:null,t:null,p:null,d:''};S.hole=0;save();go('play')}
+function pname(t,j){return t.players[j].n||('Player '+(j+1))}
+function play(){var hl=S.hole,h='';
+ h+='<div class="card" style="overflow:hidden">'+photo(hl)+'<div class="holehd"><button onclick="hole(-1)">‹</button><div class="big"><small>HOLE</small><b>'+(hl+1)+'</b><small>Par '+PAR[hl]+lenTxt(hl)+'</small></div><button onclick="hole(1)">›</button></div>'+holeLink(hl)+'</div>';
+ S.teams.forEach(function(t,i){var v=S.sc[i][hl],d=S.dr[i][hl],a=tot(i,0,18);
+  h+='<div class="card"><div class="row"><h2>'+esc(tn(t,i))+'</h2><span class="pill">'+(a.n?rel(a.g-a.p):'–')+'</span></div>';
+  h+='<div class="row"><div class="step"><button onclick="bump('+i+',-1)">−</button><div class="sc '+(v!=null?cls(v-PAR[hl]):'')+'">'+(v==null?'–':v)+'</div><button onclick="bump('+i+',1)">+</button></div><div class="tag" style="text-align:right">'+(v==null?'Tap + to score':sname(v-PAR[hl]))+'</div></div>';
+  h+='<div class="chips"><button class="chip q" onclick="setS('+i+','+(PAR[hl]-1)+')">Birdie</button><button class="chip q" onclick="setS('+i+','+PAR[hl]+')">Par</button><button class="chip q" onclick="setS('+i+','+(PAR[hl]+1)+')">Bogey</button><button class="chip q" onclick="setS('+i+','+(PAR[hl]+2)+')">Double</button></div>';
+  h+='<div class="tag" style="margin-top:12px">Whose drive was used?</div><div class="chips" style="margin-top:6px">';
+  t.players.forEach(function(p,j){h+='<button class="chip '+(d===j?'on':'')+'" onclick="drv('+i+','+j+')">'+esc(pname(t,j))+'</button>'});
+  h+='</div></div>'});
+ if(PAR[hl]==3){var c=(S.ctp&&S.ctp[hl])||{};h+='<div class="card"><h2>📍 Closest to pin</h2><div class="chips" style="margin-top:0">';S.teams.forEach(function(t,i){t.players.forEach(function(p,j){h+='<button class="chip '+(c.t===i&&c.p===j?'on':'')+'" onclick="ctpSet('+i+','+j+')">'+esc(S.teams.length>1?tn(t,i)+' · '+pname(t,j):pname(t,j))+'</button>'})});h+='</div><div class="grid3" style="margin-top:10px;align-items:center"><span class="tag">Distance to pin (m, optional)</span><input value="'+esc(c.d||'')+'" inputmode="decimal" placeholder="m" oninput="ctpD(this.value)"></div></div>'}
+ h+=ldCard(hl);
+ h+='<div class="row" style="gap:8px"><button onclick="hole(-1)" style="flex:1">‹ Prev</button><button class="pri" onclick="hole(1)" style="flex:1">'+(hl<17?'Next hole ›':'View card')+'</button></div>';
+ return h}
+function sname(d){return d<=-3?'Albatross':d==-2?'Eagle':d==-1?'Birdie':d==0?'Par':d==1?'Bogey':d==2?'Double bogey':'+'+d}
+function hole(d){var n=S.hole+d;if(n>17){go('card');return}if(n<0)n=0;S.hole=n;save();draw();window.scrollTo(0,0)}
+function bump(i,d){var v=S.sc[i][S.hole];S.sc[i][S.hole]=v==null?PAR[S.hole]:Math.max(1,v+d);save();draw()}
+function setS(i,v){S.sc[i][S.hole]=Math.max(1,v);save();draw()}
+function ctpSet(i,j){S.ctp=S.ctp||{};var c=S.ctp[S.hole];if(c&&c.t===i&&c.p===j)delete S.ctp[S.hole];else S.ctp[S.hole]={t:i,p:j,d:c?c.d:''};save();draw()}
+function ctpD(v){S.ctp=S.ctp||{};var c=S.ctp[S.hole];if(!c)return;c.d=v;save()}
+function drv(i,j){S.dr[i][S.hole]=S.dr[i][S.hole]===j?null:j;save();draw()}
+function card(){var h='<h1>Scorecard</h1><p class="sub">Tap a hole number to jump to it.</p>';
+ h+='<div class="card"><h2>Leaderboard</h2>';
+ var L=S.teams.map(function(t,i){var a=tot(i,0,18),nt=a.g-hcap(t);return{n:tn(t,i),a:a,net:nt,np:nt-a.p}}).sort(function(x,y){return(x.a.n?x.np:999)-(y.a.n?y.np:999)});
+ L.forEach(function(r,k){h+='<div class="lead"><span>'+(k==0&&r.a.n?'🏆 ':'')+esc(r.n)+' <span class="tag">thru '+r.a.n+'</span></span><b class="'+(r.a.n?cls(r.np):'')+'">'+(r.a.n?r.net+' net ('+rel(r.np)+')':'–')+'</b></div>'});
+ h+='</div><div class="card scroll"><table><tr><th>Hole</th><th>Par</th>'+S.teams.map(function(t,i){return '<th>'+esc(tn(t,i))+'</th>'}).join('')+'</tr>';
+ function sum(label,a,b){var r='<tr class="sum"><td>'+label+'</td><td>'+PAR.slice(a,b).reduce(function(x,y){return x+y},0)+'</td>';S.teams.forEach(function(t,i){var q=tot(i,a,b);r+='<td>'+(q.n?q.g:'–')+'</td>'});return r+'</tr>'}
+ for(var k=0;k<18;k++){h+='<tr><td><a href="#" onclick="S.hole='+k+';go(\'play\');return false" style="color:var(--g);font-weight:700;text-decoration:none">'+(k+1)+'</a></td><td>'+PAR[k]+'</td>';
+  S.teams.forEach(function(t,i){var v=S.sc[i][k];h+='<td class="'+(v!=null?cls(v-PAR[k]):'')+'">'+(v==null?'':v)+'</td>'});h+='</tr>';
+  if(k==8)h+=sum('Out',0,9);if(k==17)h+=sum('In',9,18)}
+ h+='<tr class="sum"><td>Gross</td><td>'+parTot(0,18)+'</td>'+S.teams.map(function(t,i){var q=tot(i,0,18);return '<td>'+(q.n?q.g:'–')+'</td>'}).join('')+'</tr>';
+ h+='<tr><td>Hcp</td><td></td>'+S.teams.map(function(t){return '<td>−'+hcap(t)+'</td>'}).join('')+'</tr>';
+ h+='<tr class="sum"><td>Net</td><td></td>'+S.teams.map(function(t,i){var q=tot(i,0,18);return '<td>'+(q.n?q.g-hcap(t):'–')+'</td>'}).join('')+'</tr></table></div>';
+ h+=distCard();h+=ldResult();
+ h+='<div class="card"><h2>📍 Closest to pin</h2>';PAR.forEach(function(p,k){if(p!=3)return;var c=S.ctp&&S.ctp[k],t=c&&S.teams[c.t];h+='<div class="lead"><span>Hole '+(k+1)+'</span><span class="tag">'+(t&&t.players[c.p]?esc(pname(t,c.p))+' ('+esc(tn(t,c.t))+')'+(c.d?' · '+esc(c.d)+'m':''):'–')+'</span></div>'});h+='</div>';
+ h+='<div class="card"><h2>Drives used</h2>';
+ S.teams.forEach(function(t,i){var c=t.players.map(function(p,j){return S.dr[i].filter(function(x){return x===j}).length});
+  h+='<div class="lead"><span>'+esc(tn(t,i))+'</span><span class="tag">'+t.players.map(function(p,j){return esc(pname(t,j))+' '+c[j]}).join(' · ')+'</span></div>'});
+ return h+'</div>'}
+function gpsMap(){var G=[],T=[],all=[],k;for(k=0;k<18;k++){G[k]=pp(S.loc[k]);T[k]=pp(S.tee[k]);if(G[k])all.push(G[k]);if(T[k])all.push(T[k])}
+ if(G.filter(Boolean).length<2)return null;
+ var la=all.map(function(p){return p[0]}),lo=all.map(function(p){return p[1]}),la0=Math.min.apply(null,la),la1=Math.max.apply(null,la),lo0=Math.min.apply(null,lo),lo1=Math.max.apply(null,lo),c=Math.cos((la0+la1)/2*Math.PI/180);
+ var w=Math.max((lo1-lo0)*c,1e-6),hh=Math.max(la1-la0,1e-6),sc=Math.min(280/w,350/hh),ox=(340-w*sc)/2,oy=(420-hh*sc)/2;
+ function X(p){return(ox+(p[1]-lo0)*c*sc).toFixed(1)}function Y(p){return(oy+(la1-p[0])*sc).toFixed(1)}
+ var s='<svg viewBox="0 0 340 430" width="100%" role="img" aria-label="Course map drawn from your hole pins"><rect x="4" y="4" width="332" height="422" rx="26" fill="var(--g2)"/>';
+ for(k=0;k<18;k++)if(T[k]&&G[k])s+='<line x1="'+X(T[k])+'" y1="'+Y(T[k])+'" x2="'+X(G[k])+'" y2="'+Y(G[k])+'" stroke="var(--g)" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>';
+ for(k=0;k<18;k++){var col=PAR[k]==3?'var(--gold)':PAR[k]==5?'var(--warn)':'var(--g)';
+  if(T[k])s+='<rect x="'+(X(T[k])-4)+'" y="'+(Y(T[k])-4)+'" width="8" height="8" rx="2" fill="var(--card)" stroke="'+col+'" stroke-width="2"/>';
+  if(G[k])s+='<g onclick="S.hole='+k+';go(\'play\')" style="cursor:pointer"><circle cx="'+X(G[k])+'" cy="'+Y(G[k])+'" r="'+(S.hole==k?15:12)+'" fill="'+col+'" stroke="var(--card)" stroke-width="'+(S.hole==k?3:2)+'"/><text x="'+X(G[k])+'" y="'+(parseFloat(Y(G[k]))+4)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">'+(k+1)+'</text></g>'}
+ var bp=sc*100/111320;if(bp>=12&&bp<=200)s+='<line x1="22" y1="412" x2="'+(22+bp).toFixed(1)+'" y2="412" stroke="var(--mute)" stroke-width="3" stroke-linecap="round"/><text x="22" y="404" font-size="11" fill="var(--mute)">100 m</text>';
+ s+='<text x="318" y="26" text-anchor="end" font-size="12" fill="var(--mute)">N ↑</text></svg>';
+ return '<h1>Course Map</h1><p class="sub">'+esc(S.course||'Your course')+'</p><div class="card">'+s+'<div class="chips" style="justify-content:center"><span class="chip"><b style="color:var(--g)">●</b> Par 4</span><span class="chip"><b style="color:var(--gold)">●</b> Par 3</span><span class="chip"><b style="color:var(--warn)">●</b> Par 5</span><span class="chip">▫ Tee</span></div><p class="tag" style="margin:10px 0 0">Drawn from the tee and green pins you saved, with north at the top. Tap a hole to score it. Holes without pins won’t appear.</p></div><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(S.course||'golf course')+'">Open course in Google Maps</a>'}
+function map(){var gm=gpsMap();if(gm)return gm;
+ var cx=170,cy=215,P=[];for(var k=0;k<18;k++){var f=k<9,a=(-90+(f?k:k-9)*40+(f?0:20))*Math.PI/180,rx=f?132:68,ry=f?172:92;P.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)])}
+ var s='<svg viewBox="0 0 340 430" width="100%" role="img" aria-label="Schematic hole map"><rect x="4" y="4" width="332" height="422" rx="26" fill="var(--g2)"/>';
+ s+='<ellipse cx="170" cy="215" rx="140" ry="180" fill="none" stroke="var(--g)" stroke-opacity=".25" stroke-width="2" stroke-dasharray="4 6"/><ellipse cx="170" cy="215" rx="72" ry="98" fill="none" stroke="var(--g)" stroke-opacity=".25" stroke-width="2" stroke-dasharray="4 6"/>';
+ s+='<rect x="140" y="195" width="60" height="40" rx="10" fill="var(--card)" stroke="var(--line)"/><text x="170" y="219" text-anchor="middle" font-size="12" fill="var(--mute)">Clubhouse</text>';
+ for(var k=0;k<18;k++){var done=S.teams.length&&S.sc[0]&&S.sc[0][k]!=null,col=PAR[k]==3?'var(--gold)':PAR[k]==5?'var(--warn)':'var(--g)';
+  s+='<g onclick="S.hole='+k+';go(\'play\')" style="cursor:pointer"><circle cx="'+P[k][0].toFixed(1)+'" cy="'+P[k][1].toFixed(1)+'" r="'+(S.hole==k?19:16)+'" fill="'+col+'" stroke="var(--card)" stroke-width="'+(S.hole==k?4:2)+'"/><text x="'+P[k][0].toFixed(1)+'" y="'+(P[k][1]+5).toFixed(1)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">'+(k+1)+'</text></g>'}
+ s+='</svg>';
+ return '<h1>Course Map</h1><p class="sub">'+esc(S.course||'Add your course name on the Teams tab')+'</p><div class="card">'+s+'<div class="chips" style="justify-content:center"><span class="chip"><b style="color:var(--g)">●</b> Par 4</span><span class="chip"><b style="color:var(--gold)">●</b> Par 3</span><span class="chip"><b style="color:var(--warn)">●</b> Par 5</span></div><p class="tag" style="margin:10px 0 0">Simplified hole guide, not to scale. Outer ring is holes 1–9, inner ring is 10–18. Tap a hole to score it.</p></div><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(S.course||'golf course')+'">Open course in Google Maps</a>'}
+draw();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
