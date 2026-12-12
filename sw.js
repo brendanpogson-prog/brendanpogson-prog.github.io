@@ -1,5 +1,5 @@
 // Ambrose Scorer offline support. Bump CACHE_VERSION on every app update.
-var CACHE_VERSION = 'ambrose-v11';
+var CACHE_VERSION = 'ambrose-v13';
 var IMG_CACHE = 'ambrose-img';
 var FILES = ['/', '/index.html', '/manifest.webmanifest', '/favicon.ico', '/favicon-48.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 

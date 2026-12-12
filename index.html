@@ -88,6 +88,7 @@ function cyc(k){PAR[k]=PAR[k]==3?4:PAR[k]==4?5:3;save();draw()}
 function locP(k){var m=String(S.loc[k]||'').match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);return m?m[1]+','+m[2]:null}
 
 function lenM(k){var a=pp(S.tee[k]),b=pp(S.loc[k]);return a&&b?hav(a,b):null}
+function lm(a,b){var t=0,n=0;for(var k=a;k<b;k++){var m=lenM(k);if(m!=null){t+=m;n++}}return n?Math.round(t):''}
 function sumRow(l,p,m,n){return '<tr class="sum"><td>'+l+'</td><td>'+p+'</td><td>'+(n?Math.round(m):'–')+'</td></tr>'}
 function distCard(){var h='<div class="card scroll"><h2>Hole distances</h2>',t=[0,0],c=[0,0],r='';
  for(var k=0;k<18;k++){var m=lenM(k),s=k<9?0:1;if(m!=null){t[s]+=m;c[s]++}r+='<tr><td>'+(k+1)+'</td><td>'+PAR[k]+'</td><td>'+(m==null?'–':Math.round(m))+'</td></tr>';if(k==8)r+=sumRow('Out',parTot(0,9),t[0],c[0]);if(k==17)r+=sumRow('In',parTot(9,18),t[1],c[1])}
@@ -101,19 +102,34 @@ function ldCard(k){var L=S.ld;if(L.h!==k)return '';var h='<div class="card"><h2>
 function ldPick(v){S.ld={h:v===''?null:parseInt(v,10),t:null,p:null,d:''};save()}
 function ldPickCard(){var o='<option value="">No longest drive</option>';for(var k=0;k<18;k++)if(PAR[k]!=3)o+='<option value="'+k+'"'+(S.ld.h===k?' selected':'')+'>Hole '+(k+1)+' (par '+PAR[k]+')</option>';return '<div class="card"><h2>🏌️ Longest drive hole</h2><select onchange="ldPick(this.value)" style="width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px">'+o+'</select><p class="tag" style="margin:8px 0 0">Pick the hole before you tee off. It shows on that hole in the Play tab, like closest to pin on the par 3s. Changing it clears any winner.</p></div>'}
 function ldResult(){var L=S.ld,t=L.t!=null&&S.teams[L.t],w=t&&t.players[L.p];return '<div class="card"><h2>🏌️ Longest drive</h2><div class="lead"><span>'+(L.h==null?'Not set':'Hole '+(L.h+1))+'</span><span class="tag">'+(L.h==null?'Choose a hole on the Teams tab':w?esc(pname(t,L.p))+' ('+esc(tn(t,L.t))+')'+(L.d?' · '+esc(L.d)+' m':''):'–')+'</span></div></div>'}
-var bkArm=0;
-function bkCard(){return '<div class="card"><h2>Back up &amp; restore</h2><p class="tag" style="margin:0 0 8px">Copy your teams, scores and hole pins to move to a new phone or web address. To restore, paste a backup into the box.</p><div class="row" style="gap:8px"><button onclick="bkMake()" style="flex:1">Copy backup</button><button class="pri" onclick="bkLoad()" style="flex:1">Restore</button></div><textarea id="bk" rows="4" placeholder="Your backup code appears here. To restore, paste one here." style="width:100%;margin-top:8px;font:12px monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea><div id="bkm" class="tag" style="margin-top:6px"></div></div>'}
-function bkMake(){var t=document.getElementById('bk'),m=document.getElementById('bkm');t.value='AMBROSE1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));t.focus();t.select();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(function(){m.textContent='Copied. Paste it somewhere safe, like a note or message to yourself.'},function(){m.textContent='Could not copy automatically. Select the code above and copy it.'})}else m.textContent='Select the code above and copy it.'}
-function bkLoad(){var t=document.getElementById('bk'),m=document.getElementById('bkm'),v=t.value.trim();
- if(v.indexOf('AMBROSE1:')!==0){m.textContent='Paste a backup code in the box first.';bkArm=0;return}
- var o;try{o=JSON.parse(decodeURIComponent(escape(atob(v.slice(9)))))}catch(e){m.textContent='That backup code looks incomplete. Try copying it again.';bkArm=0;return}
- if(!o||!o.teams||!o.sc){m.textContent='That backup code is not valid.';bkArm=0;return}
- if(!bkArm){bkArm=1;m.textContent='This replaces everything on this phone. Tap Restore again to confirm.';return}
- bkArm=0;S=o;S.tab='setup';if(!S.par||S.par.length!=18)S.par=PAR.slice();PAR=S.par;if(!S.loc||S.loc.length!=18)S.loc=Array(18).fill('');if(!S.tee||S.tee.length!=18)S.tee=Array(18).fill('');if(!S.ld)S.ld={h:null,t:null,p:null,d:''};if(!S.theme)S.theme='light';if(S.course==null)S.course='';document.documentElement.setAttribute('data-theme',S.theme);S.confirmClear=0;save();draw()}
+var CONTACT='';
+function privacy(){var P=function(t){return '<p style="margin:0 0 10px">'+t+'</p>'};
+ return '<h1>Privacy policy</h1><p class="sub">Ambrose Scorer · Effective 12 December 2026</p><div class="card">'
+ +'<h2>The short version</h2>'+P('Ambrose Scorer has <b>no ads</b>, no analytics and no tracking. It does not collect, sell or share your personal information.')
+ +'<h2>What stays on your phone</h2>'+P('Team names, player names, handicaps, scores, course details and hole locations are saved in your phone’s browser storage so your round is still there when you come back. This information is never sent to us or to anyone else. Clearing your browser data, or the Clear all scores button, removes it.')
+ +'<h2>Location and live tracking</h2>'+P('If you tap 📍, Distance to green or Live tracking, your phone asks for permission to use its location. Your position is used on the device only, to show your distance and a dot on the course map. It is not stored, uploaded or shared, and tracking covers one person, the person holding the phone. Live tracking stops when you switch it off or leave the Play and Map tabs. You can turn location permission off at any time in your phone’s settings.')
+ +'<h2>Ads and tracking</h2>'+P('The app shows no advertising and uses no advertising or tracking cookies, analytics tools or social media trackers. No profile is built about you.')
+ +'<h2>Other services</h2>'+P('The app is hosted on GitHub Pages. Like any website host, it may keep standard server logs such as your IP address when you load the page, under GitHub’s own privacy statement. The Open course in Google Maps button opens Google Maps, where Google’s terms and privacy policy apply to what you do there.')
+ +'<h2>Children</h2>'+P('The app does not knowingly collect information from anyone, including children.')
+ +'<h2>Changes</h2>'+P('If this policy changes, the new version will be shown here with a new date.')
+ +(CONTACT?'<h2>Contact</h2>'+P(esc(CONTACT)):'')+'</div><button onclick="go(\'setup\')" style="width:100%">‹ Back</button>'}
 function setTheme(t){S.theme=t;document.documentElement.setAttribute('data-theme',t);save();draw()}
 function themeCard(){return '<div class="card"><h2>Appearance</h2><div class="chips" style="margin-top:0">'+[['light','Light'],['dark','Dark'],['auto','Match phone']].map(function(x){return '<button class="chip '+(S.theme==x[0]?'on':'')+'" onclick="setTheme(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div></div>'}
 function photo(k){var m=lenM(k),bx='position:absolute;background:rgba(255,255,255,.93);color:#1d2a1f;';return '<div style="position:relative;margin:-14px -14px 12px;background:var(--g2)"><img src="/hole-'+(k+1)+'.jpg" alt="Hole '+(k+1)+'" style="display:block;width:100%;max-height:62vh;object-fit:cover" onerror="this.parentNode.style.display=\'none\'"><div style="'+bx+'left:0;bottom:12px;border-radius:0 12px 12px 0;padding:6px 12px;text-align:center;font-size:12px;line-height:1.2">Hole<b style="display:block;font-size:22px">'+(k+1)+'</b>Par<b style="display:block;font-size:22px">'+PAR[k]+'</b></div>'+(m!=null?'<div style="'+bx+'right:10px;top:10px;border-radius:10px;padding:6px 12px;font-weight:700;font-size:22px">'+Math.round(m)+' m</div>':'')+'</div>'}
-function distBlock(k){return '<button style="width:100%;margin-top:8px" onclick="dist('+k+')">📏 Distance to green</button><div id="dist" class="big" style="margin-top:8px"></div>'}
+var POS=null,WID=null,MT=null,LASTERR='';
+function stopTrack(){if(WID!==null&&navigator.geolocation)navigator.geolocation.clearWatch(WID);WID=null;POS=null}
+function msg(t){var d=document.getElementById('dist');if(d)d.innerHTML='<small>'+t+'</small>';var m=document.getElementById('trkm');if(m)m.textContent=t}
+function startTrack(){LASTERR='';if(!navigator.geolocation){LASTERR='This browser can’t share location.';return}
+ if(window.isSecureContext===false){LASTERR='Location only works on a secure (https) address.';return}
+ WID=navigator.geolocation.watchPosition(function(p){POS={a:p.coords.latitude,o:p.coords.longitude,c:p.coords.accuracy};LASTERR='';tick()},function(e){LASTERR=e.code===1?'Location is blocked. Allow it for this site in your phone’s browser settings, then try again.':e.code===2?'No location signal yet. Try moving into the open.':'Still looking for a GPS signal…';if(e.code===1){stopTrack();draw()}msg(LASTERR)},{enableHighAccuracy:true,maximumAge:2000,timeout:60000})}
+function toggleTrack(){if(WID!==null)stopTrack();else startTrack();draw()}
+function trackBtn(){return '<button style="width:100%;margin-bottom:6px" onclick="toggleTrack()">📡 Live tracking: '+(WID!==null?'On':'Off')+'</button><div id="trkm" class="tag" style="text-align:center;margin-bottom:6px"></div><p class="tag" style="margin:0 0 10px;text-align:center">Shows only your own position, on this phone. Nothing is sent or shared.</p>'}
+function tick(){if(!POS){if(WID!==null)msg('Finding your location…');else if(LASTERR)msg(LASTERR);return}
+ var d=document.getElementById('dist'),c=locP(S.hole),t=document.getElementById('trkm');
+ if(d&&S.tab==='play'&&c){var g=c.split(',').map(parseFloat);d.innerHTML='<b>'+Math.round(hav([POS.a,POS.o],g))+' m</b><small>Live · GPS accuracy ±'+Math.round(POS.c)+' m</small>'}
+ if(t)t.textContent='Live · accuracy ±'+Math.round(POS.c)+' m';
+ var me=document.getElementById('me');if(me&&MT&&S.tab==='map'){var x=MT.ox+(POS.o-MT.lo0)*MT.c*MT.sc,y=MT.oy+(MT.la1-POS.a)*MT.sc;if(x>=0&&x<=340&&y>=0&&y<=430){me.setAttribute('cx',x.toFixed(1));me.setAttribute('cy',y.toFixed(1));me.setAttribute('visibility','visible')}else{me.setAttribute('visibility','hidden');if(t)t.textContent='You’re not on the course map right now.'}}}
+function distBlock(k){return '<button style="width:100%;margin-top:8px" onclick="dist('+k+')">📏 Distance to green</button><button style="width:100%;margin-top:8px" onclick="toggleTrack()">📡 Live tracking: '+(WID!==null?'On':'Off')+'</button><div id="dist" class="big" style="margin-top:8px"></div>'}
 function dist(k){var c=locP(k).split(','),el=document.getElementById('dist');if(!navigator.geolocation){el.innerHTML='<small>GPS not available</small>';return}el.innerHTML='<small>Finding you…</small>';navigator.geolocation.getCurrentPosition(function(p){var R=6371000,r=Math.PI/180,la=p.coords.latitude,a=(c[0]-la)*r,b=(c[1]-p.coords.longitude)*r,x=Math.sin(a/2)*Math.sin(a/2)+Math.cos(la*r)*Math.cos(c[0]*r)*Math.sin(b/2)*Math.sin(b/2),m=2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));el.innerHTML='<b>'+Math.round(m)+' m</b><small>GPS accuracy ±'+Math.round(p.coords.accuracy)+' m</small>'},function(){el.innerHTML='<small>Location blocked or unavailable</small>'},{enableHighAccuracy:true,timeout:15000,maximumAge:5000})}
 function holeLink(k){var c=locP(k);return c?'<a class="btn" style="margin-top:12px" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=map&center='+c+'&zoom=18&basemap=satellite">🛰️ View hole '+(k+1)+' in satellite</a>'+distBlock(k):'<div class="tag" style="text-align:center;margin-top:10px">Add this hole’s location on the Teams tab to see it in satellite view.</div>'}
 function pp(v){var m=String(v||'').match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);return m?[parseFloat(m[1]),parseFloat(m[2])]:null}
@@ -135,10 +151,10 @@ function tn(t,i){return t.name||('Team '+(i+1))}
 function tot(i,a,b){var g=0,n=0,p=0;for(var k=a;k<b;k++){var v=S.sc[i][k];if(v!=null){g+=v;n++;p+=PAR[k]}}return{g:g,n:n,p:p}}
 function rel(x){return x===0?'E':(x>0?'+'+x:''+x)}
 function cls(x){return x<0?'under':(x>0?'over':'')}
-function go(t){S.tab=t;save();draw();window.scrollTo(0,0)}
-function draw(){ensure();var v={setup:setup,play:play,card:card,map:map}[S.tab]();document.getElementById('app').innerHTML=v;
+function go(t){S.tab=t;if(t!=='play'&&t!=='map')stopTrack();save();draw();window.scrollTo(0,0)}
+function draw(){ensure();var v={setup:setup,play:play,card:card,map:map,privacy:privacy}[S.tab]();document.getElementById('app').innerHTML=v;
  var N=[['setup','⚙️','Teams'],['play','⛳','Play'],['card','📋','Card'],['map','🗺️','Map']];
- document.getElementById('nav').innerHTML=N.map(function(n){return '<button class="'+(S.tab==n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>'}).join('')}
+ document.getElementById('nav').innerHTML=N.map(function(n){return '<button class="'+(S.tab==n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')"><span>'+n[1]+'</span>'+n[2]+'</button>'}).join('');tick()}
 function setup(){
  var h='<h1>Ambrose Scorer</h1><p class="sub">Social golf scoring for any course</p>'+courseCard()+ldPickCard();
  S.teams.forEach(function(t,i){
@@ -149,7 +165,7 @@ function setup(){
   h+='<div class="grid3" style="align-items:center"><div><b>Team handicap</b><div class="tag" id="sg'+i+'"></div></div><input value="'+esc(t.hc)+'" inputmode="decimal" placeholder="auto" oninput="S.teams['+i+'].hc=this.value;save();upd('+i+')"></div></div>'});
  h+='<div class="row" style="gap:8px">'+(S.teams.length<6?'<button onclick="addTeam()" style="flex:1">+ Add team</button>':'')+'<button class="pri" onclick="go(\'play\')" style="flex:1">Start round</button></div>';
  h+='<p class="tag" style="margin-top:14px">Team handicap is suggested with a common Ambrose split (2 players 35%/15%, 3 players 20/15/10%, 4 players 20/15/10/5% of handicaps, low to high). Your club or comp may differ, so type your own in the box to override.</p>';
- h+=themeCard();h+=bkCard();h+='<button onclick="newRound()" style="margin-top:8px">Clear all scores</button>';
+ h+=themeCard();h+='<p style="text-align:center;margin:10px 0"><a href="#" onclick="go(\'privacy\');return false" style="color:var(--g);font-weight:600">Privacy policy</a></p>';h+='<button onclick="newRound()" style="margin-top:8px">Clear all scores</button>';
  setTimeout(function(){S.teams.forEach(function(t,i){upd(i)})},0);return h}
 function upd(i){var e=document.getElementById('sg'+i);if(!e)return;var t=S.teams[i],s=sugg(t);e.textContent=s==null?'Add handicaps for a suggestion':'Suggested '+s.toFixed(1)+' · using '+hcap(t)}
 function addTeam(){S.teams.push({name:'Team '+(S.teams.length+1),players:[{n:'',h:''},{n:'',h:''}],hc:''});save();draw()}
@@ -178,18 +194,18 @@ function setS(i,v){S.sc[i][S.hole]=Math.max(1,v);save();draw()}
 function ctpSet(i,j){S.ctp=S.ctp||{};var c=S.ctp[S.hole];if(c&&c.t===i&&c.p===j)delete S.ctp[S.hole];else S.ctp[S.hole]={t:i,p:j,d:c?c.d:''};save();draw()}
 function ctpD(v){S.ctp=S.ctp||{};var c=S.ctp[S.hole];if(!c)return;c.d=v;save()}
 function drv(i,j){S.dr[i][S.hole]=S.dr[i][S.hole]===j?null:j;save();draw()}
-function card(){var h='<h1>Scorecard</h1><p class="sub">Tap a hole number to jump to it.</p>';
+function card(){var h='<h1>Scorecard</h1><p class="sub">'+esc(S.course||'Set your course name and pars on the Teams tab')+' · Par '+parTot(0,18)+'<br>Tap a hole number to jump to it.</p>';
  h+='<div class="card"><h2>Leaderboard</h2>';
  var L=S.teams.map(function(t,i){var a=tot(i,0,18),nt=a.g-hcap(t);return{n:tn(t,i),a:a,net:nt,np:nt-a.p}}).sort(function(x,y){return(x.a.n?x.np:999)-(y.a.n?y.np:999)});
  L.forEach(function(r,k){h+='<div class="lead"><span>'+(k==0&&r.a.n?'🏆 ':'')+esc(r.n)+' <span class="tag">thru '+r.a.n+'</span></span><b class="'+(r.a.n?cls(r.np):'')+'">'+(r.a.n?r.net+' net ('+rel(r.np)+')':'–')+'</b></div>'});
- h+='</div><div class="card scroll"><table><tr><th>Hole</th><th>Par</th>'+S.teams.map(function(t,i){return '<th>'+esc(tn(t,i))+'</th>'}).join('')+'</tr>';
- function sum(label,a,b){var r='<tr class="sum"><td>'+label+'</td><td>'+PAR.slice(a,b).reduce(function(x,y){return x+y},0)+'</td>';S.teams.forEach(function(t,i){var q=tot(i,a,b);r+='<td>'+(q.n?q.g:'–')+'</td>'});return r+'</tr>'}
- for(var k=0;k<18;k++){h+='<tr><td><a href="#" onclick="S.hole='+k+';go(\'play\');return false" style="color:var(--g);font-weight:700;text-decoration:none">'+(k+1)+'</a></td><td>'+PAR[k]+'</td>';
+ h+='</div><div class="card scroll"><table><tr><th>Hole</th><th>Par</th><th>m</th>'+S.teams.map(function(t,i){return '<th>'+esc(tn(t,i))+'</th>'}).join('')+'</tr>';
+ function sum(label,a,b){var r='<tr class="sum"><td>'+label+'</td><td>'+PAR.slice(a,b).reduce(function(x,y){return x+y},0)+'</td><td>'+lm(a,b)+'</td>';S.teams.forEach(function(t,i){var q=tot(i,a,b);r+='<td>'+(q.n?q.g:'–')+'</td>'});return r+'</tr>'}
+ for(var k=0;k<18;k++){h+='<tr><td><a href="#" onclick="S.hole='+k+';go(\'play\');return false" style="color:var(--g);font-weight:700;text-decoration:none">'+(k+1)+'</a></td><td>'+PAR[k]+'</td><td>'+(lenM(k)==null?'':Math.round(lenM(k)))+'</td>';
   S.teams.forEach(function(t,i){var v=S.sc[i][k];h+='<td class="'+(v!=null?cls(v-PAR[k]):'')+'">'+(v==null?'':v)+'</td>'});h+='</tr>';
   if(k==8)h+=sum('Out',0,9);if(k==17)h+=sum('In',9,18)}
- h+='<tr class="sum"><td>Gross</td><td>'+parTot(0,18)+'</td>'+S.teams.map(function(t,i){var q=tot(i,0,18);return '<td>'+(q.n?q.g:'–')+'</td>'}).join('')+'</tr>';
- h+='<tr><td>Hcp</td><td></td>'+S.teams.map(function(t){return '<td>−'+hcap(t)+'</td>'}).join('')+'</tr>';
- h+='<tr class="sum"><td>Net</td><td></td>'+S.teams.map(function(t,i){var q=tot(i,0,18);return '<td>'+(q.n?q.g-hcap(t):'–')+'</td>'}).join('')+'</tr></table></div>';
+ h+='<tr class="sum"><td>Gross</td><td>'+parTot(0,18)+'</td><td>'+lm(0,18)+'</td>'+S.teams.map(function(t,i){var q=tot(i,0,18);return '<td>'+(q.n?q.g:'–')+'</td>'}).join('')+'</tr>';
+ h+='<tr><td>Hcp</td><td></td><td></td>'+S.teams.map(function(t){return '<td>−'+hcap(t)+'</td>'}).join('')+'</tr>';
+ h+='<tr class="sum"><td>Net</td><td></td><td></td>'+S.teams.map(function(t,i){var q=tot(i,0,18);return '<td>'+(q.n?q.g-hcap(t):'–')+'</td>'}).join('')+'</tr></table></div>';
  h+=distCard();h+=ldResult();
  h+='<div class="card"><h2>📍 Closest to pin</h2>';PAR.forEach(function(p,k){if(p!=3)return;var c=S.ctp&&S.ctp[k],t=c&&S.teams[c.t];h+='<div class="lead"><span>Hole '+(k+1)+'</span><span class="tag">'+(t&&t.players[c.p]?esc(pname(t,c.p))+' ('+esc(tn(t,c.t))+')'+(c.d?' · '+esc(c.d)+'m':''):'–')+'</span></div>'});h+='</div>';
  h+='<div class="card"><h2>Drives used</h2>';
@@ -199,7 +215,7 @@ function card(){var h='<h1>Scorecard</h1><p class="sub">Tap a hole number to jum
 function gpsMap(){var G=[],T=[],all=[],k;for(k=0;k<18;k++){G[k]=pp(S.loc[k]);T[k]=pp(S.tee[k]);if(G[k])all.push(G[k]);if(T[k])all.push(T[k])}
  if(G.filter(Boolean).length<2)return null;
  var la=all.map(function(p){return p[0]}),lo=all.map(function(p){return p[1]}),la0=Math.min.apply(null,la),la1=Math.max.apply(null,la),lo0=Math.min.apply(null,lo),lo1=Math.max.apply(null,lo),c=Math.cos((la0+la1)/2*Math.PI/180);
- var w=Math.max((lo1-lo0)*c,1e-6),hh=Math.max(la1-la0,1e-6),sc=Math.min(280/w,350/hh),ox=(340-w*sc)/2,oy=(420-hh*sc)/2;
+ var w=Math.max((lo1-lo0)*c,1e-6),hh=Math.max(la1-la0,1e-6),sc=Math.min(280/w,350/hh),ox=(340-w*sc)/2,oy=(420-hh*sc)/2;MT={lo0:lo0,c:c,sc:sc,ox:ox,la1:la1};
  function X(p){return(ox+(p[1]-lo0)*c*sc).toFixed(1)}function Y(p){return(oy+(la1-p[0])*sc).toFixed(1)}
  var s='<svg viewBox="0 0 340 430" width="100%" role="img" aria-label="Course map drawn from your hole pins"><rect x="4" y="4" width="332" height="422" rx="26" fill="var(--g2)"/>';
  for(k=0;k<18;k++)if(T[k]&&G[k])s+='<line x1="'+X(T[k])+'" y1="'+Y(T[k])+'" x2="'+X(G[k])+'" y2="'+Y(G[k])+'" stroke="var(--g)" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>';
@@ -207,8 +223,8 @@ function gpsMap(){var G=[],T=[],all=[],k;for(k=0;k<18;k++){G[k]=pp(S.loc[k]);T[k
   if(T[k])s+='<rect x="'+(X(T[k])-4)+'" y="'+(Y(T[k])-4)+'" width="8" height="8" rx="2" fill="var(--card)" stroke="'+col+'" stroke-width="2"/>';
   if(G[k])s+='<g onclick="S.hole='+k+';go(\'play\')" style="cursor:pointer"><circle cx="'+X(G[k])+'" cy="'+Y(G[k])+'" r="'+(S.hole==k?15:12)+'" fill="'+col+'" stroke="var(--card)" stroke-width="'+(S.hole==k?3:2)+'"/><text x="'+X(G[k])+'" y="'+(parseFloat(Y(G[k]))+4)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">'+(k+1)+'</text></g>'}
  var bp=sc*100/111320;if(bp>=12&&bp<=200)s+='<line x1="22" y1="412" x2="'+(22+bp).toFixed(1)+'" y2="412" stroke="var(--mute)" stroke-width="3" stroke-linecap="round"/><text x="22" y="404" font-size="11" fill="var(--mute)">100 m</text>';
- s+='<text x="318" y="26" text-anchor="end" font-size="12" fill="var(--mute)">N ↑</text></svg>';
- return '<h1>Course Map</h1><p class="sub">'+esc(S.course||'Your course')+'</p><div class="card">'+s+'<div class="chips" style="justify-content:center"><span class="chip"><b style="color:var(--g)">●</b> Par 4</span><span class="chip"><b style="color:var(--gold)">●</b> Par 3</span><span class="chip"><b style="color:var(--warn)">●</b> Par 5</span><span class="chip">▫ Tee</span></div><p class="tag" style="margin:10px 0 0">Drawn from the tee and green pins you saved, with north at the top. Tap a hole to score it. Holes without pins won’t appear.</p></div><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(S.course||'golf course')+'">Open course in Google Maps</a>'}
+ s+='<circle id="me" r="8" fill="#2f7df6" stroke="#fff" stroke-width="3" visibility="hidden"/>';s+='<text x="318" y="26" text-anchor="end" font-size="12" fill="var(--mute)">N ↑</text></svg>';
+ return '<h1>Course Map</h1><p class="sub">'+esc(S.course||'Your course')+'</p><div class="card">'+s+'<div class="chips" style="justify-content:center"><span class="chip"><b style="color:var(--g)">●</b> Par 4</span><span class="chip"><b style="color:var(--gold)">●</b> Par 3</span><span class="chip"><b style="color:var(--warn)">●</b> Par 5</span><span class="chip">▫ Tee</span></div><p class="tag" style="margin:10px 0 0">Drawn from the tee and green pins you saved, with north at the top. Tap a hole to score it. Holes without pins won’t appear.</p></div>'+trackBtn()+'<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(S.course||'golf course')+'">Open course in Google Maps</a>'}
 function map(){var gm=gpsMap();if(gm)return gm;
  var cx=170,cy=215,P=[];for(var k=0;k<18;k++){var f=k<9,a=(-90+(f?k:k-9)*40+(f?0:20))*Math.PI/180,rx=f?132:68,ry=f?172:92;P.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)])}
  var s='<svg viewBox="0 0 340 430" width="100%" role="img" aria-label="Schematic hole map"><rect x="4" y="4" width="332" height="422" rx="26" fill="var(--g2)"/>';
